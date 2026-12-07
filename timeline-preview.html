@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<title>日记簿时间轴预览</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --preview-top: 4.25rem; }
+  body { overflow-wrap: anywhere; overflow-anchor:none; }
+  .preview-bar { position:sticky; top:0; z-index:5; min-height:var(--preview-top); background:var(--paper); }
+  .style-picker { display:flex; flex-wrap:wrap; gap:.2rem; }
+  .style-picker button[aria-pressed="true"] { background:var(--green); color:white; }
+  .preview { width:min(100% - 2.2rem, 64rem); margin:clamp(2rem,6vw,4.25rem) auto; }
+  .preview .heading { margin-bottom:1.45rem; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 15rem; gap:clamp(1.5rem,6vw,5rem); align-items:start; }
+  .entry { min-height:7.5rem; scroll-margin-top:5.2rem; }
+  .entry[aria-current="date"] time { color:var(--green); }
+  .entry:last-child { margin-bottom:30vh; }
+  .rail { position:sticky; top:calc(var(--bar-size, var(--preview-top)) + 1rem); padding:1rem; min-width:0; }
+  .rail-title { font-weight:750; margin:0 0 .55rem; }
+  .rail-date { font-size:.9rem; margin:.25rem 0 .6rem; color:var(--quiet); }
+  .rail button { min-height:44px; }
+  .track-card { background:#e6eddf; border-color:#c6d6c4; }
+  .vertical-track { display:grid; grid-template-columns:3rem 1fr; align-items:stretch; min-height:14rem; }
+  .vertical-track input { width:2.65rem; height:14rem; margin:0; padding:0; border:0; background:transparent; writing-mode:vertical-lr; direction:ltr; accent-color:var(--green); cursor:ns-resize; }
+  .tick-list { display:flex; flex-direction:column; justify-content:space-between; gap:.15rem; padding:.18rem 0; }
+  .tick-list button { padding:.15rem .35rem; justify-content:flex-start; min-height:2.25rem; font-size:.88rem; }
+  .tick-list button[aria-current="true"] { font-weight:750; background:#d3e2ce; }
+  .month-card { border-left:3px solid #a36a48; border-radius:0 1rem 1rem 0; }
+  .month-scroll { max-height:min(54vh,25rem); overflow:auto; padding-inline-end:.3rem; scrollbar-color:#a8b8a7 transparent; }
+  .month-scroll button { width:100%; justify-content:space-between; text-align:left; gap:.35rem; padding-inline:.65rem; white-space:nowrap; }
+  .month-scroll button[aria-current="true"] { background:#f0e4d7; color:#69452e; font-weight:750; }
+  .month-count { font-size:.83rem; color:var(--quiet); }
+  .calendar-card { padding:.8rem; }
+  .calendar-card summary { color:var(--green); font-weight:750; cursor:pointer; padding:.35rem .2rem; }
+  .calendar-tools { display:grid; grid-template-columns:2.75rem minmax(0,1fr) 2.75rem; margin:.25rem 0 .5rem; align-items:center; }
+  .calendar-tools button { padding:0; }
+  .calendar-tools strong { font-size:.86rem; text-align:center; }
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.1rem; text-align:center; }
+  .calendar-grid span { font-size:.75rem; line-height:2rem; color:var(--quiet); }
+  .calendar-grid button { padding:0; border-radius:.4rem; min-height:2rem; font-size:.83rem; color:var(--green); background:#e7eee1; }
+  .calendar-grid button[aria-current="date"] { color:white; background:var(--green); }
+  .calendar-grid span[aria-disabled="true"] { color:#707b71; }
+  .calendar-card p { color:var(--quiet); font-size:.8rem; margin:.5rem .1rem 0; }
+  #visual-note { margin:0; }
+  @media (max-width:680px) {
+    :root { --preview-top: 6.6rem; }
+    .preview-bar { align-content:center; row-gap:.15rem; }
+    .style-picker { width:100%; }
+    .style-picker button { padding-inline:.45rem; font-size:.85rem; }
+    .preview { width:min(100% - 1.5rem,40rem); margin-top:1.5rem; }
+    .layout { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+    .rail { grid-row:1; top:calc(var(--bar-size, var(--preview-top)) + .25rem); z-index:2; padding:.65rem .8rem; }
+    .rail-title, .rail-date { margin:.15rem 0; }
+    .vertical-track { display:block; min-height:0; }
+    .vertical-track input { display:block; width:100%; height:2.4rem; margin:0; writing-mode:horizontal-tb; direction:ltr; cursor:ew-resize; }
+    .tick-list { display:none; }
+    .month-scroll { display:flex; overflow-x:auto; padding:0; scrollbar-width:thin; }
+    .month-scroll button { width:auto; flex:none; }
+    .calendar-grid button, .calendar-grid span { min-height:2.5rem; line-height:2.5rem; }
+    .entry { scroll-margin-top:16rem; }
+  }
+</style>
+<script defer src="timeline-preview.js"></script>
+</head>
+<body>
+<header class="bar preview-bar">
+  <span class="brand">一句话日记<span>。</span></span>
+  <div class="style-picker" role="group" aria-label="切换时间轴样式">
+    <button type="button" data-style="track" aria-pressed="true">A · 日期滑杆</button>
+    <button type="button" data-style="month" aria-pressed="false">B · 月份索引</button>
+    <button type="button" data-style="calendar" aria-pressed="false">C · 月历导航</button>
+  </div>
+</header>
+<main class="preview">
+  <div class="heading row archive-heading">
+    <div><time datetime="2026-12-07">2026年12月7日</time><h1>日记簿</h1></div>
+    <p class="muted" id="visual-note">样式预览 · 示例日记</p>
+  </div>
+  <div class="layout">
+    <div id="preview-entries" aria-label="示例日记"></div>
+    <aside id="preview-rail" class="sheet rail" aria-label="按时间浏览"></aside>
+  </div>
+</main>
+</body>
+</html>

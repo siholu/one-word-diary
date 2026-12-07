@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<title>用户管理 · 一句话日记</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/admin.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">一句话日记<span>。</span></a>
+  <button id="logout" type="button" hidden>退出</button>
+</header>
+<main>
+  <div class="heading"><h1>用户管理</h1></div>
+  <p id="status" role="status" hidden></p>
+  <section class="sheet" id="sign-in" hidden>
+    <h2>管理员登录</h2>
+    <form id="sign-in-form" class="admin-form">
+      <label>用户名<input name="user" autocomplete="username" required maxlength="80"></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="primary" type="submit">登录</button>
+    </form>
+  </section>
+  <section id="management" hidden>
+    <div class="sheet">
+      <h2>新增用户</h2>
+      <form id="add-form" class="admin-form">
+        <label>用户名<input name="user" autocomplete="off" required maxlength="80"></label>
+        <label>初始密码<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label>
+        <button class="primary" type="submit">添加用户</button>
+      </form>
+    </div>
+    <div class="sheet admin-list">
+      <h2>用户列表</h2>
+      <div id="users"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

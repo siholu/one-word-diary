@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<title>一句话日记</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">一句话日记<span>。</span></a>
+  <nav id="nav" hidden aria-label="日记导航">
+    <button id="write" type="button">今天</button>
+    <button id="browse" type="button">日记簿</button>
+    <button id="logout" type="button">退出</button>
+  </nav>
+</header>
+<main>
+  <p id="status" role="status" hidden></p>
+  <section id="login" class="sheet login" hidden>
+    <h1>登录日记</h1>
+    <form id="login-form">
+      <label>用户名<input name="user" autocomplete="username" maxlength="80" required></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <button class="primary" type="submit">登录</button>
+    </form>
+  </section>
+  <section id="editor" hidden>
+    <div class="heading"><time id="editor-day"></time><h1>今天，发生了什么？</h1></div>
+    <form id="entry-form" class="sheet">
+      <label for="note">今天的一句话</label>
+      <textarea id="note" maxlength="280" rows="3" placeholder="写下一件想记住的事……" required></textarea>
+      <div class="row details"><span id="context" aria-live="polite"></span><span id="count">0 / 280</span></div>
+      <div id="photos" class="photos"></div>
+      <label class="upload">添加图片<input id="files" type="file" accept="image/*" multiple></label>
+      <div class="row actions">
+        <button class="primary" type="submit">保存今天</button>
+        <button id="delete" class="danger" type="button" hidden>删除今天</button>
+      </div>
+      <p class="muted">当天可以修改或删除，北京时间 00:00 后锁定。</p>
+    </form>
+  </section>
+  <section id="retired" class="sheet" hidden>
+    <h1>账号已被删除</h1>
+    <p>你已无法写入、修改或删除日记，仍可查看日记和下载备份。</p>
+    <div class="row">
+      <button id="retired-browse" class="secondary" type="button">查看日记簿</button>
+      <a class="secondary" href="/api/backup" download>下载备份</a>
+    </div>
+    <details class="purge">
+      <summary class="danger">永久删除账号和日记</summary>
+      <p>此操作会永久删除你的账号、全部日记和图片。请先下载需要保留的备份。</p>
+      <form id="purge-form">
+        <label>当前密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+        <label class="row confirm"><input name="confirm" type="checkbox" required> 我确认永久删除账号和全部日记</label>
+        <button class="danger secondary" type="submit">确认删除</button>
+      </form>
+    </details>
+  </section>
+  <section id="archive" hidden>
+    <div class="heading row archive-heading">
+      <div><time id="archive-day"></time><h1>日记簿</h1></div>
+      <a class="secondary" href="/api/backup" download>下载备份</a>
+    </div>
+    <div class="archive-layout">
+      <div id="entries"></div>
+      <aside id="archive-months" class="sheet archive-months" aria-labelledby="archive-months-title" hidden>
+        <h2 id="archive-months-title">月份索引</h2>
+        <nav id="month-links" class="month-links" aria-label="跳转到日记月份" tabindex="0"></nav>
+      </aside>
+    </div>
+  </section>
+</main>
+</body>
+</html>
